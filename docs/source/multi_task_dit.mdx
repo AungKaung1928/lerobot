@@ -231,6 +231,8 @@ The model can be sensitive to the horizon you choose. Start with around a 1 seco
 
 Then experiment with increasing from there. The horizon determines how far into the future the model predicts actions.
 
+The first `n_obs_steps - 1` predicted steps lie in the past, so `n_action_steps` can be at most `horizon - n_obs_steps + 1`. Lower `n_action_steps` (default 24) when you pick a shorter horizon: `horizon=10` with `n_obs_steps=2` allows at most 9.
+
 #### 4. `n_action_steps` Sensitivity
 
 The model can also be very sensitive to `n_action_steps`. Start with it being around 0.8 seconds based on your control frequency and tune from there:

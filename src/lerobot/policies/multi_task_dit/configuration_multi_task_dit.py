@@ -117,6 +117,16 @@ class MultiTaskDiTConfig(PreTrainedConfig):
     def __post_init__(self):
         super().__post_init__()
 
+        # The executed actions start at the current observation, which is index `n_obs_steps - 1` of the
+        # generated trajectory, so only `horizon - n_obs_steps + 1` of them are available.
+        max_n_action_steps = self.horizon - self.n_obs_steps + 1
+        if self.n_action_steps > max_n_action_steps:
+            raise ValueError(
+                "n_action_steps must be at most horizon - n_obs_steps + 1, got "
+                f"n_action_steps={self.n_action_steps}, horizon={self.horizon} and "
+                f"n_obs_steps={self.n_obs_steps} (at most {max_n_action_steps} action steps)"
+            )
+
         if self.drop_n_last_frames is None:
             self.drop_n_last_frames = self.horizon - self.n_action_steps - self.n_obs_steps + 1
 

@@ -45,7 +45,7 @@ class DiffusionConfig(PreTrainedConfig):
             current step and additional steps going back).
         horizon: Diffusion model action prediction size as detailed in `DiffusionPolicy.select_action`.
         n_action_steps: The number of action steps to run in the environment for one invocation of the policy.
-            See `DiffusionPolicy.select_action` for more details.
+            Must be at most `horizon - n_obs_steps + 1`. See `DiffusionPolicy.select_action` for more details.
         input_features: A dictionary defining the PolicyFeature of the input data for the policy. The key represents
             the input data name, and the value is PolicyFeature, which consists of FeatureType and shape attributes.
         output_features: A dictionary defining the PolicyFeature of the output data for the policy. The key represents
@@ -202,6 +202,16 @@ class DiffusionConfig(PreTrainedConfig):
                 self.crop_shape = None
         if self.crop_shape is not None and (self.crop_shape[0] <= 0 or self.crop_shape[1] <= 0):
             raise ValueError(f"`crop_shape` must have positive dimensions. Got {self.crop_shape}.")
+
+        # The executed actions start at the current observation, which is index `n_obs_steps - 1` of the
+        # generated trajectory, so only `horizon - n_obs_steps + 1` of them are available.
+        max_n_action_steps = self.horizon - self.n_obs_steps + 1
+        if self.n_action_steps > max_n_action_steps:
+            raise ValueError(
+                "`n_action_steps` must be at most `horizon - n_obs_steps + 1`. Got "
+                f"{self.n_action_steps} for `n_action_steps`, {self.horizon} for `horizon` and "
+                f"{self.n_obs_steps} for `n_obs_steps` (at most {max_n_action_steps} action steps)."
+            )
 
         # Check that the horizon size and U-Net downsampling is compatible.
         # U-Net downsamples by 2 with each stage.
